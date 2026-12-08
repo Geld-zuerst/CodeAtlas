@@ -24,7 +24,9 @@
 
 ### What makes CodeAtlas different?
 
-- 🌳 **Repository Overview** — See stars, forks, issues, license, default branch, language usage, and top-level files.
+- 🌳 **Repository Overview** — See stars, forks, issues, license, default branch, language usage, and top-level files, with plain-language context for getting oriented.
+- 🗺️ **Developer Orientation** — Use repository paths to spot likely setup files, test/spec locations, documentation, automation, and top-level structure.
+- 🪔 **Light and Dark Themes** — Pull the lamp cord in the page header to switch themes; your choice is remembered across report pages.
 - 📄 **README Preview** — Get a quick look at repository documentation before opening GitHub.
 - 🔒 **Read-Only** — CodeAtlas does not clone, modify, or store the repository contents.
 - 🌱 **Lightweight Frontend** — A responsive, dependency-free HTML, CSS, and JavaScript interface.
@@ -36,6 +38,8 @@
 | Feature | Description |
 |---|---|
 | 🌳 **Repository analysis** | Paste a public GitHub URL to explore metadata, source files, language data, dependencies, and activity across separate report pages |
+| 🗺️ **Developer orientation** | Highlight likely setup files, test/spec paths, documentation, automation, and project structure from the returned file tree |
+| 🪔 **Theme toggle** | Switch between light and dark mode with the header lamp pull-cord; the choice persists in browser storage |
 | 🌱 **Lightweight frontend** | Dependency-free HTML, CSS, and JavaScript; repository lookup uses GitHub's public API |
 
 ---
@@ -220,6 +224,7 @@ CodeAtlas/
 │   ├── dependencies.html            # Supported manifest and package analysis
 │   ├── activity.html                # Commits, contributors, releases, and activity
 │   ├── styles.css                   # Responsive visual design
+│   ├── theme.js                     # Persistent light/dark theme toggle
 │   ├── app.js                       # Repository URL validation
 │   ├── repository.js                # GitHub API requests and report rendering
 │   ├── server.js                    # Node.js static-file development server

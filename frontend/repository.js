@@ -248,6 +248,16 @@ async function loadOverview() {
     const countText = tree.truncated ? `at least ${formatNumber(fileCount)}` : formatNumber(fileCount);
     insights.append(insight("Tracked files", `The default branch contains ${countText} file entries in the GitHub tree response.`));
   }
+  insights.append(insight(
+    "Community context",
+    `${formatNumber(repository.stargazers_count)} stars and ${formatNumber(repository.forks_count)} forks are visibility signals, not measures of current maintenance or code quality.`,
+  ));
+  insights.append(insight(
+    "A useful first stop",
+    readme?.content
+      ? "GitHub returned a README. Start there for the project’s own setup and usage details."
+      : "No README content was returned. Check the root files and project manifests for setup clues.",
+  ));
   if (repository.fork) insights.append(insight("Fork", "This repository is a fork of another GitHub project."));
   if (!insights.childElementCount) insights.append(insight("Repository data", "GitHub did not provide enough data to generate additional insights."));
 
@@ -285,12 +295,69 @@ async function loadCodebase() {
     detail("Default branch", repository.default_branch),
     detail("Tree status", tree?.truncated ? "Truncated by GitHub" : "Complete response"),
   );
+  renderCodebaseInsights(tree);
   if (tree?.truncated) {
     document.querySelector("#tree-note").textContent = "GitHub returned a truncated tree. Search covers only the file entries included in this response.";
   }
   document.querySelector("#file-search").addEventListener("input", renderFileList);
   document.querySelector("#codebase-files").addEventListener("click", handleFileSelection);
   renderFileList();
+}
+
+function renderCodebaseInsights(tree) {
+  const insights = document.querySelector("#codebase-insights");
+  clear(insights);
+  if (!tree?.tree) {
+    insights.append(insight("Repository map unavailable", "GitHub did not return the file tree needed to identify likely entry points, documentation, or test paths."));
+    return;
+  }
+
+  const filePaths = tree.tree.filter((entry) => entry.type === "blob").map((entry) => entry.path);
+  const rootFiles = filePaths.filter((path) => !path.includes("/"));
+  const topFolders = [...new Set(filePaths.flatMap((path) => path.includes("/") ? [path.split("/")[0]] : []))].sort();
+  const usefulRootFiles = rootFiles.filter((path) =>
+    /^(readme(?:\..*)?|contributing(?:\..*)?|package\.json|pyproject\.toml|requirements\.txt|cargo\.toml|go\.mod|pom\.xml|makefile|dockerfile)$/i.test(path),
+  ).slice(0, 6);
+  const testPaths = filePaths.filter((path) =>
+    /(^|\/)(__tests__|tests?|specs?)(\/|$)|\.(test|spec)\.[^/]+$/i.test(path),
+  ).slice(0, 5);
+  const documentationPaths = filePaths.filter((path) =>
+    /(^|\/)(readme(?:\.[^/]*)?|contributing(?:\.[^/]*)?|docs)(\/|$)/i.test(path),
+  ).slice(0, 5);
+  const automationPaths = filePaths.filter((path) =>
+    /(^|\/)\.github\/workflows\/|(^|\/)(makefile|dockerfile|justfile)$/i.test(path),
+  ).slice(0, 5);
+
+  insights.append(insight(
+    "Where to start",
+    usefulRootFiles.length
+      ? `Useful root-level files: ${usefulRootFiles.join(", ")}. These can reveal documentation, setup, or build tooling.`
+      : rootFiles.length
+        ? `No common setup marker was identified; root files include ${rootFiles.slice(0, 5).join(", ")}.`
+        : "No root-level files were listed in the returned tree.",
+  ));
+  insights.append(insight(
+    "Project structure",
+    topFolders.length
+      ? `${formatNumber(topFolders.length)} top-level ${topFolders.length === 1 ? "folder appears" : "folders appear"} in the file paths: ${topFolders.slice(0, 6).join(", ")}${topFolders.length > 6 ? ", and more" : ""}.`
+      : "The returned file paths do not show any top-level folders.",
+  ));
+  insights.append(insight(
+    "Tests and specs",
+    testPaths.length
+      ? `Paths with test/spec naming include ${testPaths.join(", ")}. Names are clues, not confirmation that tests run or pass.`
+      : "No obvious test/spec paths were found by name in the returned tree; tests may use another naming pattern.",
+  ));
+  insights.append(insight(
+    "Docs and automation",
+    [
+      documentationPaths.length ? `Documentation clues: ${documentationPaths.join(", ")}.` : "No obvious README, contribution guide, or docs path was found.",
+      automationPaths.length ? `Build/CI clues: ${automationPaths.join(", ")}.` : "No common build or GitHub Actions path was found.",
+    ].join(" "),
+  ));
+  if (tree.truncated) {
+    insights.append(insight("Tree coverage", "GitHub marked this file tree as truncated, so some paths may be missing from these observations."));
+  }
 }
 
 function renderFileList() {

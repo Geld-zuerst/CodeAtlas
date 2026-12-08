@@ -11,6 +11,7 @@
     <meta property="og:description" content="Browse a repository's public files and language data before opening the source on GitHub.">
     <meta name="twitter:card" content="summary">
     <title>Codebase Explorer | CodeAtlas</title>
+    <script src="/theme.js"></script>
     <link rel="stylesheet" href="/styles.css">
     <script src="/repository.js" defer></script>
   </head>
@@ -24,6 +25,10 @@
         <a href="/activity.html" data-report-link="activity">Activity</a>
         <a class="nav-cta" href="/#analyzer">New analysis <span aria-hidden="true">↗</span></a>
       </nav>
+      <button class="lamp-toggle" type="button" aria-label="Pull lamp cord to switch to dark mode" title="Pull the lamp cord to switch to dark mode">
+        <span class="lamp" aria-hidden="true"><span class="lamp-shade"></span><span class="lamp-stem"></span><span class="lamp-base"></span><span class="lamp-rope"><i></i><i></i><i></i><b></b></span></span>
+        <span class="lamp-label">PULL</span>
+      </button>
     </header>
 
     <main class="report-main">
@@ -45,6 +50,10 @@
         <section class="report-panel" aria-labelledby="file-summary-title">
           <div class="panel-heading"><h2 id="file-summary-title">Structure summary</h2></div>
           <dl class="details-list" id="codebase-summary"></dl>
+        </section>
+        <section class="report-panel report-panel-wide" aria-labelledby="codebase-insights-title">
+          <div class="panel-heading"><h2 id="codebase-insights-title">Developer orientation</h2></div>
+          <ul class="insight-list" id="codebase-insights"></ul>
         </section>
         <section class="report-panel report-panel-wide" aria-labelledby="file-tree-title">
           <div class="panel-heading">
